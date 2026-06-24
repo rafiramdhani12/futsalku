@@ -21,9 +21,35 @@ class BookingController
     /**
      * Semua booking
      */
+    /**
+     * Tampilan Dashboard Admin & Kelola Booking
+     */
     public function index(): array
     {
-        return $this->bookingModel->getAllBookings();
+        // 1. Ambil semua data booking untuk keperluan tabel/riwayat admin
+        $allBookings = $this->bookingModel->getAllBookings();
+
+        // 2. Jika user yang login adalah admin, hitung ringkasan statistiknya sekalian
+        $ringkasan = [];
+        if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') {
+            $stats = $this->bookingModel->getRingkasanBisnis();
+            
+            // Ambil total unit lapangan terdaftar
+            $totalLapangan = count($this->lapanganModel->getAllLapangan());
+
+            $ringkasan = [
+                'total_booking' => $stats['total_booking'],
+                'pending_bayar' => $stats['pending_bayar'],
+                'total_lapangan' => $totalLapangan,
+                'pendapatan'    => $stats['pendapatan']
+            ];
+        }
+
+        // Return datanya dalam bentuk array berpasangan biar gampang dipecah
+        return [
+            'bookings'  => $allBookings,
+            'ringkasan' => $ringkasan
+        ];
     }
 
     public function create(): void

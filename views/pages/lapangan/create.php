@@ -26,7 +26,7 @@ unset($_SESSION['error']);
         </div>
         <?php endif; ?>
 
-        <form method="POST" action="index.php?action=lapangan-create">
+        <form method="POST" action="index.php?action=lapangan-create" enctype="multipart/form-data">
             
             <div class="mb-3">
                 <label class="form-label fw-bold small text-dark">Nama Lapangan</label>
@@ -54,6 +54,12 @@ unset($_SESSION['error']);
             <div class="mb-3">
                 <label class="form-label fw-bold small text-dark">Deskripsi / Fasilitas Tambahan</label>
                 <textarea name="deskripsi" class="form-control" rows="3" placeholder="Contoh: Dekat pintu masuk, sirkulasi udara bagus, free air mineral 1 botol." required><?= htmlspecialchars($_POST['deskripsi'] ?? '') ?></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-dark">Foto Lapangan <span class="text-muted fw-normal">(Opsional)</span></label>
+                <input type="file" name="gambar" class="form-control" accept="image/png, image/jpeg, image/jpg, image/webp">
+                <div class="form-text" style="font-size: .75rem;">Format yang didukung: PNG, JPG, JPEG, WEBP.</div>
             </div>
 
             <div class="mb-4">

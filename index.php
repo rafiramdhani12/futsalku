@@ -84,6 +84,18 @@ switch ($action) {
 
         AuthMiddleware::handle();
 
+        // Jika admin, minta controller buat nyiapin data ringkasan bisnis secara dinamis
+        if ($_SESSION['role'] === 'admin') {
+            $controller = new BookingController($pdo);
+            $dataDashboard = $controller->index();
+
+            // Ekstrak array ringkasan data ke variabel mandiri biar dibaca di views
+            $totalBooking  = $dataDashboard['ringkasan']['total_booking'] ?? 0;
+            $pendingBayar  = $dataDashboard['ringkasan']['pending_bayar'] ?? 0;
+            $totalLapangan = $dataDashboard['ringkasan']['total_lapangan'] ?? 0;
+            $pendapatan    = $dataDashboard['ringkasan']['pendapatan'] ?? 0;
+        }
+
         require 'views/pages/dashboard.php';
 
         break;
@@ -125,7 +137,7 @@ switch ($action) {
 
     case 'lapangan':
 
-        AuthMiddleware::handle();
+        // AuthMiddleware::handle();
 
         $controller = new LapanganController($pdo);
 
@@ -200,15 +212,13 @@ switch ($action) {
         $controller = new BookingController($pdo);
 
         if ($_SESSION['role'] === 'admin') {
-
-            $bookings = $controller->index();
-
+            // KUNCI PENYESUAIAN: Ambil index ['bookings']-nya saja karena halaman ini cuma butuh data tabel
+            $result = $controller->index();
+            $bookings = $result['bookings'];
         } else {
-
             $bookings = $controller->userBookings(
                 $_SESSION['id_user']
             );
-
         }
 
         require 'views/pages/booking/index.php';
@@ -253,7 +263,11 @@ switch ($action) {
             (int) $_GET['id']
         );
 
+
+        $_SESSION['success'] = "Status booking berhasil diselesaikan!";
+
         header('Location: index.php?action=booking');
+        exit; 
 
         break;
 
@@ -267,10 +281,13 @@ switch ($action) {
             (int) $_GET['id']
         );
 
+        
+        $_SESSION['success'] = "Booking telah berhasil dibatalkan!";
+
         header('Location: index.php?action=booking');
+        exit; 
 
         break;
-
     /*
     |--------------------------------------------------------------------------
     | PEMBAYARAN

@@ -110,17 +110,27 @@ if (!function_exists('formatRupiah')) {
                             
                             <td class="pe-4 text-end">
                                 <?php if ($roleUser === 'admin'): ?>
-                                    <?php if ($status === 'pending'): ?>
-                                        <a href="index.php?action=pembayaran-create&id_booking=<?= $b['id_booking'] ?>" class="btn btn-sm btn-success fw-bold px-2 py-1" style="border-radius: 6px; font-size: 0.8rem;">
-                                            <i class="bi bi-cash-coin"></i> Proses Bayar
-                                        </a>
-                                    <?php elseif ($status === 'disetujui'): ?>
-                                        <a href="index.php?action=booking-finish&id=<?= $b['id_booking'] ?>" class="btn btn-sm btn-info text-white fw-bold px-2 py-1" style="border-radius: 6px; font-size: 0.8rem;" title="Selesai Main">
-                                            <i class="bi bi-flag-fill"></i> Selesaikan
-                                        </a>
-                                    <?php else: ?>
-                                        <span class="text-muted small">-</span>
-                                    <?php endif; ?>
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <?php if ($status === 'pending'): ?>
+                                            <a href="index.php?action=pembayaran-create&id_booking=<?= $b['id_booking'] ?>" class="btn btn-sm btn-success fw-bold px-2 py-1" style="border-radius: 6px; font-size: 0.8rem;">
+                                                <i class="bi bi-cash-coin"></i> Bayar
+                                            </a>
+                                            <a href="index.php?action=booking-cancel&id=<?= $b['id_booking'] ?>" class="btn btn-sm btn-outline-danger fw-bold px-2 py-1" style="border-radius: 6px; font-size: 0.8rem;" onclick="return confirm('Yakin ingin membatalkan booking ini?')">
+                                                <i class="bi bi-x-circle"></i> Batalkan
+                                            </a>
+
+                                        <?php elseif ($status === 'disetujui'): ?>
+                                            <a href="index.php?action=booking-finish&id=<?= $b['id_booking'] ?>" class="btn btn-sm btn-info text-white fw-bold px-2 py-1" style="border-radius: 6px; font-size: 0.8rem;" title="Selesai Main">
+                                                <i class="bi bi-flag-fill"></i> Selesaikan
+                                            </a>
+                                            <a href="index.php?action=booking-cancel&id=<?= $b['id_booking'] ?>" class="btn btn-sm btn-outline-danger fw-bold px-2 py-1" style="border-radius: 6px; font-size: 0.8rem;" onclick="return confirm('Yakin ingin membatalkan booking ini?')">
+                                                <i class="bi bi-x-circle"></i> Batalkan
+                                            </a>
+
+                                        <?php else: ?>
+                                            <span class="text-muted small">-</span>
+                                        <?php endif; ?>
+                                    </div>
                                 <?php else: ?>
                                     <?php if ($status === 'pending'): ?>
                                         <a href="index.php?action=pembayaran-create&id_booking=<?= $b['id_booking'] ?>" class="btn btn-sm btn-outline-success fw-bold" style="border-radius: 6px;">
@@ -131,7 +141,7 @@ if (!function_exists('formatRupiah')) {
                                     <?php endif; ?>
                                 <?php endif; ?>
                             </td>
-                        </tr>
+                                            </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>

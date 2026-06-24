@@ -264,4 +264,28 @@ class BookingModel
 
         return $stmt->fetchAll();
     }
+
+    public function getRingkasanBisnis(): array
+{
+    // 1. Hitung total transaksi booking (yang bukan dibatalkan)
+    $sqlTotal = "SELECT COUNT(*) as total FROM booking WHERE status != 'dibatalkan'";
+    $stmtTotal = $this->pdo->query($sqlTotal);
+    $totalBooking = $stmtTotal->fetch()['total'] ?? 0;
+
+    // 2. Hitung booking yang berstatus pending (menunggu verifikasi bayar)
+    $sqlPending = "SELECT COUNT(*) as total FROM booking WHERE status = 'pending'";
+    $stmtPending = $this->pdo->query($sqlPending);
+    $pendingBayar = $stmtPending->fetch()['total'] ?? 0;
+
+    // 3. Hitung total uang masuk dari booking yang berstatus 'disetujui' atau 'selesai'
+    $sqlOmset = "SELECT SUM(total_harga) as total FROM booking WHERE status IN ('disetujui', 'selesai')";
+    $stmtOmset = $this->pdo->query($sqlOmset);
+    $pendapatan = $stmtOmset->fetch()['total'] ?? 0;
+
+    return [
+        'total_booking' => $totalBooking,
+        'pending_bayar' => $pendingBayar,
+        'pendapatan'    => $pendapatan
+    ];
+}
 }

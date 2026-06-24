@@ -24,17 +24,37 @@ if (!function_exists('formatRupiah')) {
         <?php endif; ?>
     </div>
 
+    <?php if (isset($_SESSION['success'])): ?>
+        <div class="alert alert-success border-0 shadow-sm mb-4" style="border-radius: 10px;">
+            <i class="bi bi-check-circle-fill me-2"></i> <?= $_SESSION['success']; unset($_SESSION['success']); ?>
+        </div>
+    <?php endif; ?>
+
     <div class="row g-4">
         <?php if (!empty($lapangan)): ?>
             <?php foreach ($lapangan as $l): ?>
             <div class="col-md-4">
                 <div class="card h-100 shadow-sm border-0" style="border-radius: 14px; overflow: hidden;">
-                    <div style="background: linear-gradient(135deg, <?= $l['status']==='tersedia' ? '#dcfce7, #bbf7d0' : '#fee2e2, #fecaca' ?>); height:160px; display:flex; align-items:center; justify-content:center; font-size:3.5rem;">⚽</div>
+                    
+                    <div style="height: 180px; overflow: hidden; position: relative; background: #f3f4f6;">
+                        <?php if (!empty($l['gambar']) && file_exists('public/assets/' . $l['gambar'])): ?>
+                            <img src="public/assets/<?= htmlspecialchars($l['gambar']) ?>" 
+                                 alt="<?= htmlspecialchars($l['nama_lapangan']) ?>" 
+                                 style="width: 100%; height: 100%; object-fit: cover;">
+                        <?php else: ?>
+                            <div style="background: linear-gradient(135deg, <?= $l['status'] === 'tersedia' ? '#dcfce7, #bbf7d0' : '#fee2e2, #fecaca' ?>); height:100%; display:flex; align-items:center; justify-content:center; font-size:3.5rem;">
+                                ⚽
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
                     <div class="card-body d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <h5 class="mb-0 text-dark" style="font-weight:700;"><?= htmlspecialchars($l['nama_lapangan']) ?></h5>
-                                <span class="badge-status badge-<?= $l['status'] ?>"><?= $l['status'] === 'tersedia' ? 'Tersedia' : 'Maintenance' ?></span>
+                                <span class="badge bg-<?= $l['status'] === 'tersedia' ? 'success' : 'danger' ?>-subtle text-<?= $l['status'] === 'tersedia' ? 'success' : 'danger' ?> px-2 py-1 rounded fw-bold text-uppercase" style="font-size: 0.7rem;">
+                                    <?= $l['status'] === 'tersedia' ? 'Tersedia' : 'Maintenance' ?>
+                                </span>
                             </div>
                             <div class="mb-2" style="font-size:.85rem; color:var(--teks-soft);">
                                 <i class="bi bi-grid-3x3-gap me-1"></i><?= htmlspecialchars($l['jenis_lapangan']) ?>
@@ -61,7 +81,7 @@ if (!function_exists('formatRupiah')) {
                                         <span style="font-size:.8rem; color:var(--teks-soft);">/jam</span>
                                     </div>
                                     <?php if ($l['status'] === 'tersedia'): ?>
-                                        <?php if (AuthMiddleware::isLoggedIn()): ?>
+                                        <?php if (isset($_SESSION['id_user'])): ?>
                                         <a href="index.php?action=booking-create&id_lapangan=<?= $l['id_lapangan'] ?>" class="btn btn-hijau btn-sm px-3 shadow-sm" style="border-radius: 8px;">Booking</a>
                                         <?php else: ?>
                                         <a href="index.php?action=login" class="btn btn-outline-hijau btn-sm px-3" style="border-radius: 8px;">Login Dulu</a>

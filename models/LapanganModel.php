@@ -35,12 +35,14 @@ class LapanganModel
         return $stmt->fetch();
     }
 
+    // KUNCI 1: Tambahkan parameter $gambar di fungsi create
     public function createLapangan(
         $nama,
         $jenis,
         $harga,
         $deskripsi,
-        $status = 'tersedia'
+        $status = 'tersedia',
+        $gambar = null // Nilai default null jika admin tidak upload gambar
     ) {
 
         $stmt = $this->pdo->prepare("
@@ -50,7 +52,8 @@ class LapanganModel
                 jenis_lapangan,
                 harga_per_jam,
                 deskripsi,
-                status
+                status,
+                gambar 
             )
             VALUES
             (
@@ -58,7 +61,8 @@ class LapanganModel
                 :jenis,
                 :harga,
                 :deskripsi,
-                :status
+                :status,
+                :gambar
             )
         ");
 
@@ -67,17 +71,20 @@ class LapanganModel
             'jenis' => $jenis,
             'harga' => $harga,
             'deskripsi' => $deskripsi,
-            'status' => $status
+            'status' => $status,
+            'gambar' => $gambar
         ]);
     }
 
+    // KUNCI 2: Tambahkan parameter $gambar di fungsi update
     public function updateLapangan(
         $id,
         $nama,
         $jenis,
         $harga,
         $deskripsi,
-        $status
+        $status,
+        $gambar = null
     ) {
 
         $stmt = $this->pdo->prepare("
@@ -87,7 +94,8 @@ class LapanganModel
                 jenis_lapangan = :jenis,
                 harga_per_jam = :harga,
                 deskripsi = :deskripsi,
-                status = :status
+                status = :status,
+                gambar = :gambar
             WHERE id_lapangan = :id
         ");
 
@@ -97,7 +105,8 @@ class LapanganModel
             'jenis' => $jenis,
             'harga' => $harga,
             'deskripsi' => $deskripsi,
-            'status' => $status
+            'status' => $status,
+            'gambar' => $gambar
         ]);
     }
 

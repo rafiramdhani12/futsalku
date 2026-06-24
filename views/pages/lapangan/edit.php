@@ -33,7 +33,7 @@ if (!$lapanganDetail) {
         </div>
         <?php endif; ?>
 
-        <form method="POST" action="index.php?action=lapangan-edit&id=<?= $lapanganDetail['id_lapangan'] ?>">
+        <form method="POST" action="index.php?action=lapangan-edit&id=<?= $lapanganDetail['id_lapangan'] ?>" enctype="multipart/form-data">
             
             <div class="mb-3">
                 <label class="form-label fw-bold small text-dark">Nama Lapangan</label>
@@ -60,6 +60,23 @@ if (!$lapanganDetail) {
             <div class="mb-3">
                 <label class="form-label fw-bold small text-dark">Deskripsi / Fasilitas Tambahan</label>
                 <textarea name="deskripsi" class="form-control" rows="3" placeholder="Deskripsi fasilitas..." required><?= htmlspecialchars($lapanganDetail['deskripsi'] ?? '') ?></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-dark">Foto Lapangan</label>
+                
+                <?php 
+                $gambarPath = 'public/assets/' . ($lapanganDetail['gambar'] ?? '');
+                if (!empty($lapanganDetail['gambar']) && file_exists($gambarPath)): 
+                ?>
+                    <div class="mb-2" style="width: 120px; height: 80px; overflow: hidden; border-radius: 8px; border: 1px solid #e5e7eb;">
+                        <img src="<?= $gambarPath ?>" alt="Preview" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="form-text text-muted mb-2" style="font-size: .75rem;">* Biarkan kosong jika tidak ingin mengubah foto saat ini.</div>
+                <?php endif; ?>
+
+                <input type="file" name="gambar" class="form-control" accept="image/png, image/jpeg, image/jpg, image/webp">
+                <div class="form-text" style="font-size: .75rem;">Format yang didukung: PNG, JPG, JPEG, WEBP.</div>
             </div>
 
             <div class="mb-4">

@@ -112,7 +112,10 @@ function renderJadwalDanTotal() {
         // Cek apakah jam ini bentrok dengan data booking di database
         let isBooked = false;
         dataBookings.forEach(b => {
-            if (parseInt(b.id_lapangan) === parseInt(idLapangan) && b.tanggal === tanggalSelected && b.status !== 'dibatalkan') {
+            // KUNCI REFACTOR: Jam ditandai merah HANYA jika pesanan berstatus 'pending' atau 'disetujui'
+            const statusAktif = (b.status === 'pending' || b.status === 'disetujui');
+            
+            if (parseInt(b.id_lapangan) === parseInt(idLapangan) && b.tanggal === tanggalSelected && statusAktif) {
                 if (timeStringStart >= b.jam_mulai.substring(0,5) && timeStringStart < b.jam_selesai.substring(0,5)) {
                     isBooked = true;
                 }

@@ -16,17 +16,18 @@ class UserController
     }
 
     /**
-     * Daftar semua user
+     * Daftar semua user + statistik booking untuk Admin
      */
-    public function index()
+    public function index(): array
     {
-        return $this->userModel->getAllUsers();
+        // KUNCI: Ubah ke fungsi baru agar mengembalikan data total_booking
+        return $this->userModel->getAllUsersWithStats();
     }
 
     /**
      * Detail user
      */
-    public function show($id_user)
+    public function show(int $id_user): ?array
     {
         return $this->userModel->getUserById($id_user);
     }
@@ -34,17 +35,18 @@ class UserController
     /**
      * Update user
      */
-    public function update()
+    public function update(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return;
         }
 
-        $id_user = $_POST['id_user'];
+        $id_user = (int) $_POST['id_user'];
         $nama = trim($_POST['nama']);
         $email = trim($_POST['email']);
         $no_hp = trim($_POST['no_hp']);
 
+        // Pastikan di UserModel lu nanti ada method updateUser jika fitur edit profil/user dipakai
         $success = $this->userModel->updateUser(
             $id_user,
             $nama,
@@ -52,36 +54,34 @@ class UserController
             $no_hp
         );
 
-        if ($success) {
-            $_SESSION['success'] = 'User berhasil diperbarui';
-        } else {
-            $_SESSION['error'] = 'Gagal memperbarui user';
-        }
+        $_SESSION[$success ? 'success' : 'error'] =
+            $success ? 'User berhasil diperbarui' : 'Gagal memperbarui user';
 
-        header('Location: users.php');
+        header('Location: index.php?action=users');
         exit;
     }
 
     /**
-     * Hapus user
+     * Hapus user (POV Admin via GET Request dari tag <a>)
      */
-    public function delete()
+    public function delete(): void
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            return;
-        }
+        // KUNCI: Ambil dari $_GET['id'] karena dipicu oleh link <a> di tabel view, bukan form POST
+        $id = (int)($_GET['id'] ?? 0);
+        $currentLoggedInUser = $_SESSION['id_user'] ?? 0;
 
-        $id_user = $_POST['id_user'];
-
-        $success = $this->userModel->deleteUser($id_user);
-
-        if ($success) {
-            $_SESSION['success'] = 'User berhasil dihapus';
+        // Cegah Admin menghapus dirinya sendiri yang sedang login atau menghapus ID tak valid
+        if ($id !== $currentLoggedInUser && $id > 0) {
+            $success = $this->userModel->deletePelanggan($id);
+            
+            $_SESSION[$success ? 'success' : 'error'] = 
+                $success ? 'User berhasil dihapus' : 'Gagal menghapus user';
         } else {
-            $_SESSION['error'] = 'Gagal menghapus user';
+            $_SESSION['error'] = 'Aksi menghapus user tidak valid!';
         }
-
-        header('Location: users.php');
+        
+        // Alihkan kembali ke halaman list users sesuai action framework lu
+        header('Location: index.php?action=users');
         exit;
     }
 }
