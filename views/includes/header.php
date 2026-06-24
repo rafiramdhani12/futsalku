@@ -73,7 +73,7 @@
             <ul class="navbar-nav">
                 <?php if (AuthMiddleware::isLoggedIn()): ?>
                     <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
-                    <li class="nav-item"><a class="nav-link" href="index.php?action=users"><i class="bi bi-speedometer2"></i> Kelola User</a></li>
+                    <li class="nav-item"><a class="nav-link" href="index.php?action=users"><i class="bi bi-speedometer2"></i> daftar pelanggan  </a></li>
                     <?php endif; ?>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">

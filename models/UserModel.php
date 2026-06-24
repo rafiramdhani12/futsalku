@@ -15,17 +15,35 @@ class UserModel {
     }
 
     // KUNCI BARU 1: Ambil semua data user + total booking mereka (Biar gak eror lagi!)
+    // Filter murni hanya mengambil data pelanggan (Admin disembunyikan dari list ini)
     public function getAllUsersWithStats(): array
     {
         $stmt = $this->pdo->prepare("
             SELECT u.*, COUNT(b.id_booking) as total_booking
             FROM users u
             LEFT JOIN booking b ON u.id_user = b.id_user
+            WHERE u.role = 'pelanggan'
             GROUP BY u.id_user
-            ORDER BY u.role ASC, u.nama ASC
+            ORDER BY u.nama ASC
         ");
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // KUNCI BARU 3: Update data profil & role user oleh Admin
+    public function updateUser(int $id_user, string $nama, string $email, string $no_hp): bool
+    {
+        $sql = "UPDATE users 
+                SET nama = :nama, email = :email, no_hp = :no_hp
+                WHERE id_user = :id_user";
+        
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([
+            'nama'    => $nama,
+            'email'   => $email,
+            'no_hp'   => $no_hp,
+            'id_user' => $id_user
+        ]);
     }
 
     // KUNCI BARU 2: Fitur Hapus Pelanggan (Hanya role pelanggan yang bisa dihapus)
@@ -67,6 +85,38 @@ class UserModel {
             'password' => $hashedPassword,
             'no_hp' => $no_hp,
             'role' => $role
+        ]);
+    }
+
+    // A. Ambil semua data pegawai/admin (Kebalikan dari data pelanggan)
+    public function getAllAdminWithStats(): array
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT u.*, COUNT(b.id_booking) as total_booking
+            FROM users u
+            LEFT JOIN booking b ON u.id_user = b.id_user
+            WHERE u.role = 'admin'
+            GROUP BY u.id_user
+            ORDER BY u.nama ASC
+        ");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // B. Daftarkan pegawai baru langsung set role ke 'admin'
+    public function registerPegawai($nama, $email, $password, $no_hp) {
+        // Enkripsi password default pegawai baru
+        $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
+
+        $sql = "INSERT INTO users (nama, email, password, no_hp, role) 
+                VALUES (:nama, :email, :password, :no_hp, 'admin')";
+        
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([
+            'nama' => $nama,
+            'email' => $email,
+            'password' => $hashedPassword,
+            'no_hp' => $no_hp
         ]);
     }
 }

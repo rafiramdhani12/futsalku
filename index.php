@@ -102,7 +102,7 @@ switch ($action) {
 
     /*
     |--------------------------------------------------------------------------
-    | USER
+    | USER & PEGAWAI
     |--------------------------------------------------------------------------
     */
 
@@ -112,6 +112,7 @@ switch ($action) {
 
         $controller = new UserController($pdo);
 
+        // KUNCI BARU: $users sekarang isinya array multidimensi berisi ['pelanggan'] dan ['pegawai']
         $users = $controller->index();
 
         require 'views/pages/users/index.php';
@@ -126,6 +127,39 @@ switch ($action) {
         $controller->delete();
 
         header('Location: index.php?action=users');
+
+        break;
+    
+    case 'user-edit':
+
+        AdminMiddleware::handle();
+
+        $controller = new UserController($pdo);
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $controller->update();
+        }
+
+        $userDetail = $controller->show((int)($_GET['id'] ?? 0));
+
+        require 'views/pages/users/edit.php';
+
+        break;
+
+    // --- TAMBAHKAN CASE BARU INI ---
+    case 'pegawai-create':
+
+        AdminMiddleware::handle();
+
+        $controller = new UserController($pdo);
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            // Panggil method storePegawai() yang udah kita buat di UserController sebelumnya
+            $controller->storePegawai();
+        } else {
+            // Tampilkan form halaman tambah pegawai
+            require 'views/pages/users/pegawai_create.php';
+        }
 
         break;
 

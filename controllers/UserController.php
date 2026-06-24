@@ -20,8 +20,37 @@ class UserController
      */
     public function index(): array
     {
-        // KUNCI: Ubah ke fungsi baru agar mengembalikan data total_booking
-        return $this->userModel->getAllUsersWithStats();
+        return [
+            'pelanggan' => $this->userModel->getAllUsersWithStats(), // Method lama yang di-filter 'pelanggan'
+            'pegawai'   => $this->userModel->getAllAdminWithStats()  // Method baru khusus 'admin'
+        ];
+    }
+
+    public function storePegawai(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            return;
+        }
+
+        $nama     = trim($_POST['nama']);
+        $email    = trim($_POST['email']);
+        $no_hp    = trim($_POST['no_hp']);
+        $password = $_POST['password']; // Password bawaan akun pegawai baru
+
+        // Validasi email ganda biar gak crash
+        if ($this->userModel->getUserByEmail($email)) {
+            $_SESSION['error'] = 'Email sudah terdaftar di sistem!';
+            header('Location: index.php?action=users');
+            exit;
+        }
+
+        $success = $this->userModel->registerPegawai($nama, $email, $password, $no_hp);
+
+        $_SESSION[$success ? 'success' : 'error'] =
+            $success ? 'Pegawai baru berhasil ditambahkan!' : 'Gagal menambahkan pegawai';
+
+        header('Location: index.php?action=users');
+        exit;
     }
 
     /**
