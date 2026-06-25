@@ -246,7 +246,6 @@ switch ($action) {
         $controller = new BookingController($pdo);
 
         if ($_SESSION['role'] === 'admin') {
-            // KUNCI PENYESUAIAN: Ambil index ['bookings']-nya saja karena halaman ini cuma butuh data tabel
             $result = $controller->index();
             $bookings = $result['bookings'];
         } else {

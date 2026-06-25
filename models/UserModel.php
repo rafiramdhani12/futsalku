@@ -8,14 +8,13 @@ class UserModel {
         $this->pdo = $pdo; 
     }
 
-    // 1. Ambil semua data user (untuk halaman admin)
+    
     public function getAllUsers() {
         $stmt = $this->pdo->query("SELECT * FROM users");
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $stmt->fetchAll();
     }
 
-    // KUNCI BARU 1: Ambil semua data user + total booking mereka (Biar gak eror lagi!)
-    // Filter murni hanya mengambil data pelanggan (Admin disembunyikan dari list ini)
+    
     public function getAllUsersWithStats(): array
     {
         $stmt = $this->pdo->prepare("
@@ -27,10 +26,10 @@ class UserModel {
             ORDER BY u.nama ASC
         ");
         $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $stmt->fetchAll();
     }
 
-    // KUNCI BARU 3: Update data profil & role user oleh Admin
+    // pdate data profil & role user oleh Admin
     public function updateUser(int $id_user, string $nama, string $email, string $no_hp): bool
     {
         $sql = "UPDATE users 
@@ -46,7 +45,7 @@ class UserModel {
         ]);
     }
 
-    // KUNCI BARU 2: Fitur Hapus Pelanggan (Hanya role pelanggan yang bisa dihapus)
+    
     public function deletePelanggan(int $id_user): bool
     {
         $stmt = $this->pdo->prepare("
@@ -56,21 +55,20 @@ class UserModel {
         return $stmt->execute(['id_user' => $id_user]);
     }
 
-    // 2. Cari user berdasarkan ID (untuk profil atau detail user)
+    
     public function getUserById($id_user) {
         $stmt = $this->pdo->prepare("SELECT * FROM users WHERE id_user = :id_user");
         $stmt->execute(['id_user' => $id_user]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    // 3. Cari user berdasarkan Email (Sangat penting untuk fitur LOGIN)
     public function getUserByEmail($email) {
         $stmt = $this->pdo->prepare("SELECT * FROM users WHERE email = :email");
         $stmt->execute(['email' => $email]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    // 4. Tambah user baru (Sangat penting untuk fitur REGISTRASI)
+  
     public function registerUser($nama, $email, $password, $no_hp, $role = 'pelanggan') {
         // Amankan password dengan bcript / password_hash bawaan PHP
         $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
@@ -100,7 +98,7 @@ class UserModel {
             ORDER BY u.nama ASC
         ");
         $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $stmt->fetchAll();
     }
 
     // B. Daftarkan pegawai baru langsung set role ke 'admin'

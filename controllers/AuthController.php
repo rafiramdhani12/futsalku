@@ -21,7 +21,7 @@ class AuthController
     public function register()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: index.php?action=register'); // PERBAIKAN URL
+            header('Location: index.php?action=register'); 
             exit;
         }
 
@@ -52,7 +52,7 @@ class AuthController
         }
 
         $_SESSION['success'] = 'Registrasi berhasil! Silakan login.';
-        header('Location: index.php?action=login'); // PERBAIKAN URL
+        header('Location: index.php?action=login'); 
         exit;
     }
 

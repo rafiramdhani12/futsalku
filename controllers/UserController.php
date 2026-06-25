@@ -35,7 +35,7 @@ class UserController
         $nama     = trim($_POST['nama']);
         $email    = trim($_POST['email']);
         $no_hp    = trim($_POST['no_hp']);
-        $password = $_POST['password']; // Password bawaan akun pegawai baru
+        $password = $_POST['password']; 
 
         // Validasi email ganda biar gak crash
         if ($this->userModel->getUserByEmail($email)) {

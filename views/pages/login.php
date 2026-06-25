@@ -1,11 +1,9 @@
 <?php 
 require 'views/includes/header.php'; 
 
-// AMAN: Ambil error dari session jika diset oleh AuthController, lalu hapus agar tidak muncul terus saat di-refresh
 $error = $_SESSION['error'] ?? null;
 unset($_SESSION['error']);
 
-// AMAN: Ambil pesan sukses jika ada (misal setelah registrasi)
 $success = $_SESSION['success'] ?? null;
 unset($_SESSION['success']);
 ?>
@@ -58,6 +56,7 @@ unset($_SESSION['success']);
         </form>
     </div>
 
+    <!-- hanya untuk development dan presentasi karena login pelanggan dan admin berada di 1 page yg sama -->
     <div class="text-center mt-4 p-3 bg-light border rounded-3" style="font-size: .82rem;">
         <span class="text-muted">💡 Akun admin default:</span><br>
         <code class="text-dark fw-bold">admin@futsalku.com</code> / <code class="text-dark fw-bold">password</code>

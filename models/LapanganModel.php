@@ -35,14 +35,14 @@ class LapanganModel
         return $stmt->fetch();
     }
 
-    // KUNCI 1: Tambahkan parameter $gambar di fungsi create
+    
     public function createLapangan(
         $nama,
         $jenis,
         $harga,
         $deskripsi,
         $status = 'tersedia',
-        $gambar = null // Nilai default null jika admin tidak upload gambar
+        $gambar = null 
     ) {
 
         $stmt = $this->pdo->prepare("
@@ -76,7 +76,7 @@ class LapanganModel
         ]);
     }
 
-    // KUNCI 2: Tambahkan parameter $gambar di fungsi update
+
     public function updateLapangan(
         $id,
         $nama,
